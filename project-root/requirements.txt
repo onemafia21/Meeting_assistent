@@ -1,0 +1,17 @@
+SpeechRecognition
+pyaudio
+dateparser
+spacy
+# Speech to Text
+SpeechRecognition
+pyaudio
+
+# NLP
+spacy
+dateparser
+
+# Utilities
+regex
+
+
+dateparser

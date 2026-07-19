@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lean Canvas - Autonomous AI Meeting Assistant</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <div class="brand" aria-label="Project brand">
+        <div class="logo" aria-hidden="true">AIM</div>
+        <div class="brand-title">
+          <strong>Autonomous AI Meeting Assistant</strong>
+          <span>Lean Canvas • A4 Landscape</span>
+        </div>
+      </div>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a class="pill" href="./index.html">Home</a>
+        <a class="pill pill-active" href="./lean-canvas.html">Lean Canvas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container viewer-wrap">
+    <div class="viewer-toolbar">
+      <div class="toolbar-left">
+        <div class="toolbar-kpi"><strong>1</strong> page • <strong>9</strong> building blocks</div>
+        <div class="toolbar-kpi">Optimized for print + screen</div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="small-btn" type="button" onclick="window.print()">Print</button>
+        <button class="small-btn" type="button" onclick="history.back()">Back</button>
+      </div>
+    </div>
+
+    <div class="canvas-frame">
+      <iframe title="Lean Canvas preview" srcdoc="<!DOCTYPE html>
+<html>
+<head>
+<meta charset='UTF-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1.0'>
+<style>
+  @page { size: A4 landscape; margin: 12mm 15mm; background-color: #f4f7f6; }
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; color: #2c3e50; background:#f4f7f6; }
+  .header { text-align: center; margin-bottom: 10px; }
+  .header h1 { margin: 0; font-size: 22pt; color: #1a252f; }
+  .header h2 { margin: 5px 0 0 0; font-size: 12pt; font-weight: normal; color: #7f8c8d; }
+  .sdg-badge { display: inline-block; background-color: #8e44ad; color: white; padding: 4px 10px; border-radius: 4px; font-size: 10pt; font-weight: bold; margin-bottom: 10px; }
+  table { width: 100%; height: 155mm; border-collapse: collapse; table-layout: fixed; background-color: #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+  td { border: 1.5px solid #bdc3c7; padding: 12px; vertical-align: top; font-size: 9.5pt; line-height: 1.4; }
+  .block-title { font-size: 11pt; font-weight: bold; color: #2980b9; margin-bottom: 8px; display: flex; align-items: center; }
+  .block-title span { background: #ecf0f1; border-radius: 50%; width: 20px; height: 20px; display: inline-block; text-align: center; line-height: 20px; margin-right: 6px; font-size: 9pt; color: #34495e; }
+  ul { margin: 0 0 10px 0; padding-left: 18px; }
+  li { margin-bottom: 4px; }
+  .sub-section { margin-top: 15px; border-top: 1px dashed #ecf0f1; padding-top: 10px; }
+</style>
+</head>
+<body>
+  <div class='header'>
+    <h1>Lean Canvas: Autonomous AI Meeting Assistant</h1>
+    <div class='sdg-badge'>Aligned with SDG 8: Decent Work and Economic Growth</div>
+  </div>
+
+  <table>
+    <tr>
+      <td colspan='2' rowspan='2'>
+        <div class='block-title'><span>1</span> Problem</div>
+        <ul>
+          <li>Action items and specific technical requirements are frequently lost or delayed after virtual meetings.</li>
+          <li>Context switching between video calls and project management tools drains workflow efficiency.</li>
+          <li>Hours are wasted on manual note-taking and administrative follow-ups.</li>
+        </ul>
+        <div class='sub-section'>
+          <div class='block-title'>Existing Alternatives</div>
+          <ul>
+            <li>Standard transcription bots (e.g., Otter, Fireflies).</li>
+            <li>Built-in, static summary features on Zoom/Google Meet.</li>
+            <li>Manual note-taking.</li>
+          </ul>
+        </div>
+      </td>
+
+      <td colspan='2'>
+        <div class='block-title'><span>2</span> Solution</div>
+        <ul>
+          <li>A multi-page web platform utilizing a custom real-time media pipeline to capture high-fidelity audio directly from live video meetings.</li>
+          <li>Extracts actionable tasks and contextual intent via LLM APIs.</li>
+          <li>Autonomously triggers updates in project management boards, sends emails, and sets calendar reminders.</li>
+        </ul>
+      </td>
+
+      <td colspan='2' rowspan='2' style='background-color: #fdfefe;'>
+        <div class='block-title'><span>3</span> Unique Value Proposition</div>
+        <p>Moving beyond passive transcription, this tool acts as an autonomous digital project manager that instantly translates meeting dialogue into executed workflow actions using a robust, low-latency audio capture foundation.</p>
+        <div class='sub-section'>
+          <div class='block-title'>High-Level Concept</div>
+          <p>An invisible project manager that turns conversational intent into executed workflow actions instantly.</p>
+        </div>
+      </td>
+
+      <td colspan='2'>
+        <div class='block-title'><span>4</span> Unfair Advantage</div>
+        <ul>
+          <li>Pre-engineered real-time media pipeline specifically capable of capturing live meeting audio without relying on generic API wrappers.</li>
+          <li>Deep, custom agentic workflows built on frameworks like LangGraph or n8n tailored for agile environments.</li>
+        </ul>
+      </td>
+
+      <td colspan='2' rowspan='2'>
+        <div class='block-title'><span>5</span> Customer Segments</div>
+        <ul>
+          <li>Remote engineering and software development teams.</li>
+          <li>Project managers handling multiple agile squads.</li>
+          <li>Startup founders and operational leads managing distributed workforces.</li>
+        </ul>
+        <div class='sub-section'>
+          <div class='block-title'>Early Adopters</div>
+          <ul>
+            <li>Tech-savvy engineering student groups and local tech startups in Pune.</li>
+            <li>Agile software agencies looking to automate administrative bottlenecks.</li>
+          </ul>
+        </div>
+      </td>
+    </tr>
+
+    <tr>
+      <td colspan='2'>
+        <div class='block-title'><span>8</span> Key Metrics</div>
+        <ul>
+          <li>Number of automated tasks successfully triggered per meeting.</li>
+          <li>Latency and accuracy of the live audio capture pipeline.</li>
+          <li>Hours of administrative time saved per user weekly.</li>
+        </ul>
+      </td>
+
+      <td colspan='2'>
+        <div class='block-title'><span>9</span> Channels</div>
+        <ul>
+          <li>Developer communities (GitHub, Product Hunt).</li>
+          <li>University networks (e.g., Zeal College of Engineering and Research).</li>
+          <li>Direct B2B outreach via LinkedIn.</li>
+        </ul>
+      </td>
+    </tr>
+
+    <tr>
+      <td colspan='5'>
+        <div class='block-title'><span>7</span> Cost Structure</div>
+        <ul>
+          <li><strong>Inference:</strong> LLM API usage costs for processing and intent extraction.</li>
+          <li><strong>Hosting:</strong> Cloud deployment (e.g., Vercel, Render) for the custom HTML/CSS/JS frontend platform and backend agent logic.</li>
+          <li><strong>Maintenance:</strong> Upkeep of the real-time audio pipeline and third-party API integrations (e.g., Jira, Trello).</li>
+        </ul>
+      </td>
+
+      <td colspan='5'>
+        <div class='block-title'><span>6</span> Revenue Streams</div>
+        <ul>
+          <li><strong>Freemium Tier:</strong> Basic meeting task extraction with a limit of one active project management tool integration.</li>
+          <li><strong>Pro Tier:</strong> Subscription-based model (per user/month) for unlimited autonomous task triggers and advanced, multi-platform integrations.</li>
+        </ul>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>" allowfullscreen></iframe>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+        <div>Use <b>Print</b> for a clean A4 landscape output.</div>
+        <div>Static frontend: no build tooling required.</div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
+

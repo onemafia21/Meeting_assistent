@@ -1,0 +1,110 @@
+import speech_recognition as sr
+from audio.capture import capture_full_meeting
+from stt.stt_engine import meeting_speech_to_text
+#from intent_detector.intent import detect_intent
+#from entity_extractor.entities import extract_entities
+from rules_engine.validator import validate_entities
+from generator import generate_event
+from my_calendar.calendar import add_event
+from notifications.notify import notify
+#from nlp_utils.splitter import split_tasks_nlp
+from ai_brain.validator import validate_task
+from entity_extractor.entities import extract_multiple_tasks
+from ai_brain.validator import validate_task
+from ai_brain.date_resolver import resolve_date
+from ai_brain.auto_corrector import auto_correct_task
+
+
+
+def main():
+    print("🚀 Meeting Assistant Started (Full Meeting Mode)")
+
+    r = sr.Recognizer()
+
+    print("🎤 Recording meeting...")
+    audio_chunks = capture_full_meeting()
+
+    print("🧠 Converting meeting audio to text...")
+    full_text = meeting_speech_to_text(r, audio_chunks)
+
+    print("\n📝 Full Meeting Transcript:")
+    print(full_text)
+
+    print("\n🧠 Extracting multiple tasks using Qwen...")
+    tasks = extract_multiple_tasks(full_text)
+
+    if not tasks:
+        print("❌ No valid tasks found")
+        return
+    
+    for task in tasks:
+        print("\n➡️ Processing task:", task)
+
+        
+
+ #   tasks = split_tasks_nlp(full_text)
+
+    for task_block in tasks:
+        task_text = task_block["task"]
+
+        print("\n➡️ Processing task:", task_text)
+
+        # STEP 1 — AI Intent Detection (Qwen)
+        #if not detect_intent(task_text):
+        #    print("❌ Normal conversation — skipped")
+        #    continue
+        if "how much" in task_text.lower() or "status" in task_text.lower():
+            print("❌ Status talk — skipped")
+            continue
+
+        # STEP 2 — AI Entity Extraction (Qwen)
+        entities = extract_multiple_tasks(task_text)
+
+        # STEP 3 — Override user & priority if splitter found them
+        entities["assigned_to"] = task_block.get("user", entities.get("assigned_to"))
+
+        entities["priority"] = task_block.get("priority", entities.get("priority"))
+
+        # STEP 4 — Validate Entities (Rules Engine)
+        entities = validate_entities(entities)
+        
+
+        # STEP 5 — AI Task Validation (Qwen)
+        if not validate_task(task):
+            print("❌ Invalid or non-actionable task — skipped")
+            continue
+        # STEP 5.1 — AI Auto-Correction (Qwen)  
+        #  Auto-correct task using Qwen
+        corrected = auto_correct_task(task)
+        if corrected.get("task") == "":
+            print("❌ Task auto-corrected to empty — skipped")
+            continue
+        task = corrected
+
+        # STEP 3 — Resolve natural language date
+        corrected["date"] = resolve_date(corrected.get("date"))
+
+        print("✅ Corrected task:", corrected)
+
+
+
+
+
+
+
+        # STEP 6 — Generate Calendar Event
+        event = generate_event(task)
+        event = generate_event(corrected)
+
+        # STEP 7 — Save to Calendar
+        add_event(event)
+
+        # STEP 8 — Send Notification
+        notify(event)
+        print("✅ Task processed and added to calendar:", event)
+
+
+    print("\n✅ Meeting Processing Completed")
+
+if __name__ == "__main__":
+    main()

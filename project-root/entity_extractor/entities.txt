@@ -1,0 +1,205 @@
+import re
+import dateparser
+from datetime import datetime
+
+from entity_extractor.rule_engine.csv_rule_loader import load_csv_rules
+from entity_extractor.rule_engine.csv_rule_applier import apply_csv_rules
+
+from ai_brain.qwen_client import ask_qwen
+import json
+
+# =========================================================
+# Load CSV rules ONCE
+# =========================================================
+CSV_RULES = load_csv_rules()
+
+
+# =========================================================
+# Normalize noisy meeting speech
+# =========================================================
+def normalize_meeting_text(text):
+    replacements = {
+        "development": "deployment",
+        "dev": "deployment",
+        "issues": "issue",
+        "urgently": "urgent",
+        "asap": "urgent"
+    }
+
+    text = text.lower()
+    for wrong, correct in replacements.items():
+        text = text.replace(wrong, correct)
+
+    return text
+
+
+# =========================================================
+# Clean extracted task text
+# =========================================================
+def clean_task_text(task, user=None):
+    task = task.lower()
+
+    if user:
+        task = task.replace(user.lower(), "")
+
+    patterns = [
+        r"\bdo\b",
+        r"\btry\b",
+        r"\bcomplete\b",
+        r"\bfinish\b",
+        r"\bprepare\b",
+        r"\bcreate\b",
+        r"\bcapture\b",
+        r"\breview\b",
+        r"\btask\b",
+        r"\border\b",
+        r"\bof\b",
+        r"\btill\b.*",
+        r"\bby\b.*",
+        r"\bon\b.*",
+        r"\burgent\b.*"
+    ]
+
+    for p in patterns:
+        task = re.sub(p, "", task)
+
+    return " ".join(task.split()).strip()
+
+
+
+
+# =========================================================
+# MULTIPLE TASK EXTRACTION FUNCTION
+# =========================================================
+
+def extract_multiple_tasks(meeting_text):
+    prompt = f"""
+You are an AI that extracts ALL task assignments from a meeting.
+
+Extract MULTIPLE tasks if present.
+
+Return JSON ARRAY in this format:
+[
+  {{
+    "task": "",
+    "assigned_to": "",
+    "date": "",
+    "time": ""
+  }}
+]
+
+Rules:
+- Only include REAL NEW tasks
+- Ignore status talk, questions, discussions
+- Each task must include an action
+- If date missing, leave empty
+
+
+Meeting Text:
+{meeting_text}
+
+Return JSON ONLY.
+"""
+
+    raw = ask_qwen(prompt)
+
+    try:
+        return json.loads(raw)
+    except:
+        return []
+
+
+
+# =========================================================
+# MAIN ENTITY EXTRACTION FUNCTION
+# =========================================================
+def extract_entities(text):
+    prompt = f"""
+Extract task details from this meeting sentence.
+
+Rules:
+- Task = action being assigned
+- assigned_to = person name
+- date = deadline if present
+- time = time if present
+- If missing, return empty string
+- Return JSON ONLY
+
+Format:
+{{
+  "task": "",
+  "assigned_to": "",
+  "date": "",
+  "time": ""
+}}
+
+Sentence:
+{text}
+"""
+
+    raw = ask_qwen(prompt)
+
+    try:
+        return json.loads(raw)
+    except:
+        return {"task": "", "assigned_to": "", "date": "", "time": ""}
+
+
+
+# =========================================================
+# OPTIONAL: user-only extractor (kept for compatibility)
+# =========================================================
+def extract_user(text):
+    ignore_words = {
+        "do", "try", "complete", "finish",
+        "prepare", "create", "capture",
+        "review", "task"
+    }
+
+    for w in text.split():
+        if w[0].isupper() and w.lower() not in ignore_words:
+            return w
+
+    return "Unassigned"
+def extract_from_csv_only(text, csv_entities):
+    entities = {
+        "user": "Unassigned",
+        "task": None,
+        "date": None,
+        "priority": None
+    }
+
+    # Person (from person.csv)
+    if "person" in csv_entities:
+        entities["user"] = csv_entities["person"][0].capitalize()
+
+    # Task (from task.csv)
+    if "task" in csv_entities:
+        entities["task"] = csv_entities["task"][0]
+
+    # Date (from date.csv)
+    if "date" in csv_entities:
+        entities["date"] = csv_entities["date"][0]
+
+    # Priority
+    if "priority" in csv_entities:
+        entities["priority"] = "Urgent"
+    else:
+        entities["priority"] = "Normal"
+
+    return entities
+
+# =========================================================
+# ENTITY EXTRACTION WITH RULES ENGINE   
+
+def extract_entities_with_rules(text):
+    # First, apply CSV rules to extract entities
+    csv_entities = apply_csv_rules(text, CSV_RULES)
+
+    # Then, extract entities from CSV results
+    entities = extract_from_csv_only(text, csv_entities)
+
+    return entities
+
+
+
